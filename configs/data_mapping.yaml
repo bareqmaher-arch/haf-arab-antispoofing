@@ -1,0 +1,24 @@
+# Column-name mapping for building unified manifests. FINALIZE these after running
+# `python -m src.data.inspect_dataset --dataset arfake` on the desktop (columns are currently
+# best-guess candidates). Each field lists candidate source column names, tried in order.
+
+arfake:
+  metadata_glob: "**/*.csv"        # also tries .parquet/.tsv if no csv
+  candidates:
+    filepath:  [path, file, filename, filepath, audio, audio_path, wav]
+    label:     [label, class, target, spoof, is_fake, type]     # mapped to bona/spoof below
+    generator: [generator, method, system, tts, model, attack, source, synthesizer]
+    dialect:   [dialect, accent, region, country, locale, variety]
+    speaker:   [speaker, speaker_id, spk, spkid, voice, uid]
+    split:     [split, subset, partition, set, fold]
+  # value -> normalized label. Any value not listed and not clearly bona-fide is treated as spoof.
+  bona_values: [bonafide, bona-fide, bona_fide, real, genuine, human, "0", 0, authentic, natural]
+  spoof_values: [spoof, fake, synthetic, tts, generated, "1", 1, deepfake]
+
+mlaad:
+  language_filter: ar
+  candidates:
+    filepath:  [path, file, filename, filepath]
+    language:  [language, lang, locale]
+    generator: [model_name, architecture, model, tts, system]
+    speaker:   [original_file, speaker, source_file]     # original_file used as speaker proxy

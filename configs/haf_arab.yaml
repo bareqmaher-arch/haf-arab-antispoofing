@@ -1,0 +1,10 @@
+# Full HAF-Arab system: Whisper + XLSR cross-attention fusion + GRL invariance + RawBoost.
+_base_: base.yaml
+
+experiment: haf_arab
+model:
+  use_whisper: true
+  use_xlsr: true
+  fusion: cross_attention
+  grl_generator: true
+  grl_dialect: true

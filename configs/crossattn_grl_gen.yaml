@@ -1,0 +1,9 @@
+# Ablation: cross-attention fusion + generator-invariance GRL only (no dialect GRL).
+_base_: base.yaml
+experiment: crossattn_grl_gen
+model:
+  use_whisper: true
+  use_xlsr: true
+  fusion: cross_attention
+  grl_generator: true
+  grl_dialect: false

@@ -1,0 +1,9 @@
+# Ablation / baseline: wav2vec2-XLSR front-end only (single stream). ~ the XLSR+AASIST baseline.
+_base_: base.yaml
+experiment: xlsr_only
+model:
+  use_whisper: false
+  use_xlsr: true
+  fusion: none
+  grl_generator: false
+  grl_dialect: false

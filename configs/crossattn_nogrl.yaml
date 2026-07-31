@@ -1,0 +1,10 @@
+# Ablation: cross-attention fusion WITHOUT the GRL invariance objective.
+# Isolates the contribution of the generalization (GRL) objective.
+_base_: base.yaml
+experiment: crossattn_nogrl
+model:
+  use_whisper: true
+  use_xlsr: true
+  fusion: cross_attention
+  grl_generator: false
+  grl_dialect: false

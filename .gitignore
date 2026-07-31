@@ -1,0 +1,39 @@
+# --- Data & large artifacts (never committed; see README "Data") ---
+data/raw/
+data/features/
+data/**/*.wav
+data/**/*.flac
+data/**/*.npy
+features/
+runs/
+results/
+*.pt
+*.ckpt
+# NOTE: data/splits/ IS tracked on purpose --- the speaker-disjoint split definitions.
+
+# --- Manuscript (kept out of the code release) ---
+paper/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# --- Environment & secrets ---
+.env
+.env.*
+*.token
+.huggingface/
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

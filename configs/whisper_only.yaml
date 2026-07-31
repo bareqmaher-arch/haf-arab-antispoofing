@@ -1,0 +1,9 @@
+# Ablation / baseline: Whisper-Large front-end only (single stream, no fusion, no GRL).
+_base_: base.yaml
+experiment: whisper_only
+model:
+  use_whisper: true
+  use_xlsr: false
+  fusion: none
+  grl_generator: false
+  grl_dialect: false

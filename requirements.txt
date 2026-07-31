@@ -1,0 +1,29 @@
+# Core ML — NOTE: install torch/torchaudio separately with the right CUDA build.
+# See docs/SETUP.md. Do NOT `pip install torch` from here.
+transformers>=4.44,<5.0
+huggingface_hub>=0.24
+datasets>=2.20
+accelerate>=0.33
+
+# Audio
+librosa>=0.10
+soundfile>=0.12
+# torchaudio is installed with torch (see docs/SETUP.md)
+
+# Numerics / ML utils
+numpy>=1.26,<2.2
+scipy>=1.11
+scikit-learn>=1.4
+pandas>=2.1
+
+# Config / IO / logging
+pyyaml>=6.0
+tqdm>=4.66
+tensorboard>=2.16
+
+# Figures
+matplotlib>=3.8
+seaborn>=0.13
+umap-learn>=0.5      # optional; t-SNE via sklearn is the default
+
+# Metrics helper (EER / t-DCF reference implementations are vendored under src/eval)

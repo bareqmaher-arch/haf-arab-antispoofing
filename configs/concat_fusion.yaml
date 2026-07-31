@@ -1,0 +1,10 @@
+# Ablation: naive concat fusion of Whisper+XLSR (no cross-attention, no GRL).
+# Isolates the contribution of the cross-attention mechanism.
+_base_: base.yaml
+experiment: concat_fusion
+model:
+  use_whisper: true
+  use_xlsr: true
+  fusion: concat
+  grl_generator: false
+  grl_dialect: false

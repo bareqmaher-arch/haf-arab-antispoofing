@@ -1,0 +1,74 @@
+# Base config shared by all experiments. Experiment configs inherit via `_base_: base.yaml`.
+
+seed: 1337
+
+audio:
+  sample_rate: 16000
+  window_seconds: 4.0        # fixed window -> 200 frames @ 50 Hz feature rate
+  frame_rate_hz: 50          # both Whisper and XLSR encoders emit ~50 Hz
+  random_crop_train: true    # random 4s crop during training, center crop at eval
+
+frontends:
+  # In the FROZEN + CACHED regime we cache ONE representative layer per front-end (storage-feasible).
+  # The learnable multi-layer weighted-sum (SLS-style) is only available in the optional
+  # end-to-end cloud fine-tuning path, where the front-end runs live (no caching).
+  whisper:
+    hf_id: openai/whisper-large-v3
+    layer: last               # 'last' or an int layer index
+    dim: 1280
+  xlsr:
+    hf_id: facebook/wav2vec2-xls-r-300m
+    layer: last               # 'last' or an int (0..24); cached as a single [T, dim] sequence
+    dim: 1024
+
+features:
+  dtype: float16             # cache dtype on disk
+  num_frames: 200            # window_seconds * frame_rate_hz
+
+model:
+  use_whisper: true
+  use_xlsr: true
+  fusion: cross_attention    # cross_attention | concat | none(single)
+  fusion_dim: 256
+  fusion_heads: 4
+  fusion_layers: 2
+  backend: aasist            # aasist | mean_pool
+  embedding_dim: 160
+  # generalization heads (Gradient Reversal Layer)
+  grl_generator: true
+  grl_dialect: true
+  grl_lambda_generator: 0.5
+  grl_lambda_dialect: 0.5
+  grl_schedule: ramp         # ramp lambda 0 -> target over warmup (DANN-style)
+
+train:
+  epochs: 30
+  batch_size: 32
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  optimizer: adamw
+  scheduler: cosine
+  warmup_epochs: 3
+  amp: true                  # mixed precision
+  grad_clip: 1.0
+  # Augmentation. In the FROZEN+CACHED regime features are precomputed, so waveform-level RawBoost
+  # cannot be applied at train time -> we use feature-space augmentation (SpecAugment-style).
+  # RawBoost applies only in the optional end-to-end cloud fine-tuning path.
+  feature_aug: true
+  feat_time_mask: 20         # max frames masked
+  feat_dim_mask: 64          # max feature dims masked
+  feat_noise_std: 0.02
+  rawboost: false            # e2e path only
+  rawboost_algo: 5
+  num_workers: 4
+  early_stop_patience: 8
+  monitor: val_eer           # checkpoint on best val EER
+
+eval:
+  batch_size: 64
+  metrics: [eer, min_dcf, bal_acc]   # min_dcf = self-contained spoof detection cost (not ASV t-DCF)
+
+data:
+  datasets: [arfake]         # arfake | mlaad_ar
+  protocol: in_domain        # in_domain | logo | lodo | cross_dataset
+  held_out: null             # generator name (LOGO) or dialect name (LODO)
