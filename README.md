@@ -20,13 +20,11 @@ per-generator error that sinks each single model.
 
 ## Authors
 
-1. Karrar Maher Khudhair <sup>1</sup>
-2. Bareq Maher Khudhair <sup>1</sup> — corresponding author (bareq.maher@iku.edu.iq)
-3. Muntadher Hasan Shattawi <sup>2</sup>
-4. Mohammed Isam Dhahir <sup>2</sup>
+1. Karrar Maher Khudhair <sup>1</sup> — corresponding author (Karrarmaher@uma.es)
+2. Bareq Maher Khudhair <sup>2</sup>
 
-<sup>1</sup> Department of Computer Techniques Engineering, Imam Al-Kadhim University College (IKC), Baghdad, Iraq
-<sup>2</sup> Department of Information Technology, Al-Qadisiyah Directorate of Education, Ministry of Education, Iraq
+<sup>1</sup> Department of Telecommunication Engineering, University of Málaga, Málaga, Spain
+<sup>2</sup> General Company for Private Transport Management, Ministry of Transport, Iraq
 
 ## Results (EER %)
 
@@ -108,8 +106,8 @@ number.
 ```bibtex
 @article{khudhair2026hafarab,
   title   = {HAF-Arab: The Arabic Audio Anti-Spoofing Generalization Gap Is a Generator Problem, Not a Dialect Problem},
-  author  = {Khudhair, Karrar Maher and Khudhair, Bareq Maher and Shattawi, Muntadher Hasan and Dhahir, Mohammed Isam},
-  journal = {Electronics},
+  author  = {Khudhair, Karrar Maher and Khudhair, Bareq Maher},
+  journal = {International Journal of Computing and Digital Systems},
   year    = {2026},
   note    = {Under review}
 }
