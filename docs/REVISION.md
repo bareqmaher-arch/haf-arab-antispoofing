@@ -19,8 +19,9 @@ python -m src.experiments.run_all --config configs/crossattn_nogrl.yaml --seeds 
 python -m src.experiments.run_all --config configs/haf_arab.yaml     --seeds 1337,2024,7
 ```
 
-Short on time? Run the extra seeds only on the protocols in the main table:
-`--protocols in_domain,logo,cross` (LODO is already far from the decision boundary).
+If the deadline is tight, run the extra seeds only on the protocols in the main table with
+`--protocols in_domain,logo,cross`. LODO errors sit near 2%, far from any comparison the paper
+makes, so a single seed there changes no conclusion.
 
 Runs at seed 1337 made before this revision have no speaker bootstrap in their `eval_*.json`.
 To add it without retraining, run evaluation again on them (cheap, inference only):
@@ -39,8 +40,8 @@ This writes `paper/tables/seeds_ci.{csv,md,tex}`, with EER and min-DCF for every
 protocol as mean ± 95% Student-t half-width over seeds plus the speaker-bootstrap 95% interval,
 and `paper/tables/logo_per_generator.*`, the held-out-generator table in the same format.
 
-With three seeds the t multiplier is 4.30, so the intervals are wide. Report them as they are, and
-give the seed standard deviation next to them.
+Three seeds give a t multiplier of 4.30 and wide intervals. Report them anyway, with the seed
+standard deviation beside them.
 
 ## 2. Why gradient reversal hurts (R2)
 
