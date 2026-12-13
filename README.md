@@ -55,7 +55,7 @@ src/
   experiments/  run_all orchestration + aggregation
   figures/      figure scripts
 configs/        one YAML per system/experiment
-data/splits/    speaker-disjoint split definitions
+data/splits/    speaker-disjoint split definitions (release/ = portable manifests, see docs/REVISION.md)
 docs/           SETUP.md, RUNBOOK.md
 ```
 
@@ -100,6 +100,11 @@ python -m src.experiments.aggregate
 
 Everything is deterministic given the seed; scores and embeddings are logged for every reported
 number.
+
+The extra experiments from the journal revision (seed confidence intervals, speaker bootstrap,
+gradient-reversal diagnosis, few-shot and codec mitigation, comparison with external systems,
+released manifests and the review figures) are described step by step in
+[`docs/REVISION.md`](docs/REVISION.md).
 
 ## Citation
 

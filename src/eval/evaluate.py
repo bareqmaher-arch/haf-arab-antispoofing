@@ -5,7 +5,8 @@
 
 Outputs (under the run dir):
     eval_<split>.json          metrics (EER, min_dcf, bal_acc) + per-generator / per-dialect EER
-    scores_<split>.csv         utt_id, score(P spoof), label, generator, dialect  (for figures)
+    scores_<split>.csv         utt_id, score(P spoof), label, generator, dialect, speaker,
+                               generator_name, dialect_name  (figures + speaker bootstrap CIs)
     embeddings_<split>.npy      optional [N, E] utterance embeddings (for t-SNE)
 """
 from __future__ import annotations
@@ -38,7 +39,8 @@ def infer(model, loader, device, dump_emb: bool):
             rows.append({"utt_id": utt, "score": float(s[i]),
                          "label": int(batch["label"][i].item()),
                          "generator": int(batch["generator"][i].item()),
-                         "dialect": int(batch["dialect"][i].item())})
+                         "dialect": int(batch["dialect"][i].item()),
+                         "speaker": batch["speaker"][i]})
         if dump_emb:
             embs.append(out["embedding"].cpu().numpy())
     return pd.DataFrame(rows), (np.concatenate(embs) if embs else None)
@@ -60,6 +62,7 @@ def main() -> int:
     ap.add_argument("--run-dir", required=True)
     ap.add_argument("--split", required=True)
     ap.add_argument("--dump-embeddings", action="store_true")
+    ap.add_argument("--n-boot", type=int, default=1000, help="speaker bootstrap resamples (0 = off)")
     args = ap.parse_args()
 
     run_dir = Path(args.run_dir)
@@ -90,6 +93,14 @@ def main() -> int:
     metrics["n_test"] = len(df)
     metrics["n_bona"] = int((df["label"] == 0).sum())
     metrics["n_spoof"] = int((df["label"] == 1).sum())
+    metrics["n_speakers"] = int(df["speaker"].nunique())
+
+    # Speaker-level uncertainty: cluster bootstrap over test speakers (see src.eval.bootstrap).
+    from src.eval.bootstrap import speaker_bootstrap
+    metrics["bootstrap"] = speaker_bootstrap(df, n_boot=args.n_boot, seed=cfg.get("seed", 0))
+
+    df["generator_name"] = df["generator"].map(lambda g: inv_gen.get(g, str(g)))
+    df["dialect_name"] = df["dialect"].map(lambda d: inv_dia.get(d, str(d)))
 
     (run_dir / f"eval_{args.split}.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False),
                                                      encoding="utf-8")

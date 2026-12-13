@@ -9,8 +9,19 @@ where split in {train, dev, test}. Protocols:
   cross_arfake2mlaad   : train/dev = ArFake (in_domain split), test = MLAAD-Arabic spoof + ArFake
                          bona-fide test speakers (bona pairing documented as a cross-corpus confound).
 
+Mitigation splits for the revision (Reviewer 1, item 2), built only when asked for:
+
+  logo_<g>_fs<N>       : logo_<g> plus N spoof utterances of the held-out generator g, drawn ONLY
+                         from TRAIN speakers. The test side is unchanged, so the result is directly
+                         comparable with logo_<g>. (--few-shot 10,50,200 --few-shot-gens fish-speech)
+  logo_<g>_codec       : logo_<g> plus codec-transcoded copies of its training utterances, from the
+                         manifest written by src.data.codec_augment (needs features extracted for
+                         the arfake_codec manifest). The held-out generator never enters training.
+  logo_<g>_codec_fs<N> : both of the above.
+
 Run on the desktop after manifests exist:
     python -m src.data.build_splits
+    python -m src.data.build_splits --few-shot 10,50,200 --few-shot-gens fish-speech
 """
 from __future__ import annotations
 
@@ -91,6 +102,44 @@ def build_lodo(arf: pd.DataFrame, seed: int) -> None:
         _write(pd.DataFrame(rows, columns=["utt_id", "split"]), f"lodo_{d}")
 
 
+def build_mitigation(arf: pd.DataFrame, indomain: dict, gens: list[str], shots: list[int],
+                     codec: pd.DataFrame | None, seed: int) -> None:
+    """Few-shot and codec-augmented variants of logo_<g> (train side changes, test side does not)."""
+    rng = np.random.default_rng(seed)
+    for g in gens:
+        base_path = paths.SPLITS_DIR / f"logo_{g}.csv"
+        if not base_path.exists():
+            print(f"[split] mitigation: logo_{g} not found (known generators: "
+                  f"{sorted(arf['generator'].unique())}), skipping")
+            continue
+        base = pd.read_csv(base_path)
+        train_ids = set(base.loc[base["split"] == "train", "utt_id"])
+
+        # pool = held-out generator's spoofs spoken by TRAIN speakers -> no test speaker leaks in
+        sp = arf["utt_id"].map(indomain)
+        pool = arf[(arf["generator"] == g) & (arf["label"] == "spoof") & (sp == "train")]
+        pool_ids = pool["utt_id"].to_numpy()
+        rng.shuffle(pool_ids)
+        print(f"[split] mitigation {g}: {len(pool_ids)} train-speaker utterances available")
+
+        codec_rows = None
+        if codec is not None:
+            codec_rows = codec[codec["source_utt"].isin(train_ids)]
+            extra = pd.DataFrame({"utt_id": codec_rows["utt_id"], "split": "train"})
+            _write(pd.concat([base, extra], ignore_index=True), f"logo_{g}_codec")
+
+        for n in shots:
+            if n > len(pool_ids):
+                print(f"[split] mitigation {g}: only {len(pool_ids)} utterances, skipping fs{n}")
+                continue
+            # nested draws: the 10-shot set is contained in the 50-shot set, and so on
+            shot = pd.DataFrame({"utt_id": pool_ids[:n], "split": "train"})
+            _write(pd.concat([base, shot], ignore_index=True), f"logo_{g}_fs{n}")
+            if codec_rows is not None:
+                extra = pd.DataFrame({"utt_id": codec_rows["utt_id"], "split": "train"})
+                _write(pd.concat([base, extra, shot], ignore_index=True), f"logo_{g}_codec_fs{n}")
+
+
 def build_cross_dataset(arf: pd.DataFrame, indomain: dict, mlaad: pd.DataFrame | None) -> None:
     if mlaad is None:
         print("[split] cross_arfake2mlaad: MLAAD manifest missing, skipping")
@@ -109,6 +158,12 @@ def build_cross_dataset(arf: pd.DataFrame, indomain: dict, mlaad: pd.DataFrame |
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=1337)
+    ap.add_argument("--few-shot", default="",
+                    help="comma list of shot counts for logo_<g>_fs<N>, e.g. 10,50,200")
+    ap.add_argument("--few-shot-gens", default="",
+                    help="comma list of held-out generators for the mitigation splits")
+    ap.add_argument("--mitigation-only", action="store_true",
+                    help="only (re)build mitigation splits; keep the released protocol files as-is")
     args = ap.parse_args()
 
     arf_path = paths.MANIFESTS_DIR / "arfake.csv"
@@ -119,10 +174,21 @@ def main() -> int:
     mlaad_path = paths.MANIFESTS_DIR / "mlaad_ar.csv"
     mlaad = pd.read_csv(mlaad_path) if mlaad_path.exists() else None
 
-    indomain = build_in_domain(arf, args.seed)
-    build_logo(arf, indomain, args.seed)
-    build_lodo(arf, args.seed)
-    build_cross_dataset(arf, indomain, mlaad)
+    if args.mitigation_only:
+        ind = pd.read_csv(paths.SPLITS_DIR / "in_domain.csv")
+        indomain = dict(zip(ind["utt_id"], ind["split"]))
+    else:
+        indomain = build_in_domain(arf, args.seed)
+        build_logo(arf, indomain, args.seed)
+        build_lodo(arf, args.seed)
+        build_cross_dataset(arf, indomain, mlaad)
+
+    gens = [g.strip() for g in args.few_shot_gens.split(",") if g.strip()]
+    shots = [int(x) for x in args.few_shot.split(",") if x.strip()]
+    codec_path = paths.MANIFESTS_DIR / "arfake_codec.csv"
+    codec = pd.read_csv(codec_path) if codec_path.exists() else None
+    if gens:
+        build_mitigation(arf, indomain, gens, shots, codec, args.seed)
     print("[split] all protocol splits written to", paths.SPLITS_DIR)
     return 0
 

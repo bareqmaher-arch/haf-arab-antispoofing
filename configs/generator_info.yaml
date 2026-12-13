@@ -1,0 +1,73 @@
+# Generator metadata for the "generators" table (Reviewer 1, item 1).
+# Keys are matched against generator names in the manifests, case-insensitively, by substring
+# (first match wins), so "fish-speech", "fish_speech_1.4" and "FishSpeech" all hit `fish`.
+#
+# VERIFY BEFORE PUBLISHING: check each entry against the ArFake / MLAAD dataset cards and the cited
+# papers. MLAAD names its systems by Coqui / Hugging Face model id; run
+# `python -m src.data.generator_table` to list the exact names in your manifests and add any
+# that are missing here. Fields: display name, family (architecture), acoustic model, vocoder /
+# waveform decoder, release year (first public release of that model family), reference.
+
+artst:
+  name: ArTST
+  family: Transformer encoder-decoder (SpeechT5-style), non-LLM
+  acoustic: Mel-spectrogram, autoregressive Transformer decoder
+  vocoder: HiFi-GAN
+  year: 2023
+  ref: Toyin et al., ArTST, ArabicNLP 2023
+vits:
+  name: VITS
+  family: End-to-end conditional VAE + normalizing flow + adversarial training
+  acoustic: Latent (no explicit mel), parallel
+  vocoder: Built-in HiFi-GAN-style decoder
+  year: 2021
+  ref: Kim et al., ICML 2021
+mms:
+  name: MMS-TTS
+  family: VITS architecture trained per language (Massively Multilingual Speech)
+  acoustic: Latent, parallel
+  vocoder: Built-in (VITS decoder)
+  year: 2023
+  ref: Pratap et al., JMLR 2024 (arXiv 2023)
+xtts:
+  name: XTTS v2
+  family: Autoregressive GPT-2-style decoder over discrete audio tokens (LLM-style)
+  acoustic: VQ-VAE audio tokens
+  vocoder: HiFi-GAN-based decoder
+  year: 2023
+  ref: Casanova et al., Interspeech 2024
+fish:
+  name: Fish-Speech
+  family: LLM-based dual autoregressive (DualAR) transformer over discrete codec tokens
+  acoustic: Grouped finite-scalar vector quantization tokens
+  vocoder: Firefly-GAN (FF-GAN)
+  year: 2024
+  ref: Liao et al., arXiv 2411.01156 (2024)
+bark:
+  name: Bark
+  family: GPT-style autoregressive transformers over EnCodec tokens (LLM-style)
+  acoustic: Semantic + EnCodec acoustic tokens
+  vocoder: EnCodec decoder
+  year: 2023
+  ref: Suno AI, open-source release 2023
+tacotron:
+  name: Tacotron 2 (DDC)
+  family: Autoregressive seq2seq with attention, non-LLM
+  acoustic: Mel-spectrogram
+  vocoder: Neural vocoder (HiFi-GAN / MelGAN in Coqui)
+  year: 2018
+  ref: Shen et al., ICASSP 2018
+glow:
+  name: Glow-TTS
+  family: Flow-based parallel acoustic model, non-LLM
+  acoustic: Mel-spectrogram
+  vocoder: Neural vocoder
+  year: 2020
+  ref: Kim et al., NeurIPS 2020
+griffin:
+  name: Griffin-Lim
+  family: Signal-processing phase reconstruction (vocoder only)
+  acoustic: n/a
+  vocoder: Griffin-Lim
+  year: 1984
+  ref: Griffin and Lim, IEEE TASSP 1984

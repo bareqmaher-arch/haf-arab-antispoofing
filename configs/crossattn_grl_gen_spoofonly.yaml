@@ -1,0 +1,13 @@
+# GRL diagnosis (Reviewer 2): generator-invariance GRL whose adversary sees SPOOF samples only.
+# In crossattn_grl_gen / haf_arab the generator head also has a "bonafide" class, so reversing its
+# gradient partly pushes the embedding to hide bona-fide vs. spoof, i.e. against the main task.
+# This config removes that conflict and tests whether it explains the GRL failure.
+_base_: base.yaml
+experiment: crossattn_grl_gen_spoofonly
+model:
+  use_whisper: true
+  use_xlsr: true
+  fusion: cross_attention
+  grl_generator: true
+  grl_generator_spoof_only: true
+  grl_dialect: false

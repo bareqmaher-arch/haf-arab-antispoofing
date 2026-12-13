@@ -15,9 +15,14 @@ from torch.utils.data import Dataset
 from src import paths
 
 
+# arfake_codec holds codec-transcoded copies of ArFake training audio (src.data.codec_augment);
+# it is optional and only referenced by the logo_<g>_codec mitigation splits.
+MANIFEST_NAMES = ("arfake", "mlaad_ar", "arfake_codec")
+
+
 def _load_manifests() -> pd.DataFrame:
     frames = []
-    for name in ("arfake", "mlaad_ar"):
+    for name in MANIFEST_NAMES:
         p = paths.MANIFESTS_DIR / f"{name}.csv"
         if p.exists():
             frames.append(pd.read_csv(p))
@@ -106,7 +111,8 @@ class FeatureDataset(Dataset):
         label = self.vocab["label"].get(str(r["label"]), 1)
         gen = self.vocab["generator"].get(str(r["generator"]), 0)
         dia = self.vocab["dialect"].get(str(r["dialect"]), 0)
-        return {"feats": feats, "label": label, "generator": gen, "dialect": dia, "utt_id": utt}
+        return {"feats": feats, "label": label, "generator": gen, "dialect": dia, "utt_id": utt,
+                "speaker": str(r.get("speaker", "unknown"))}
 
 
 def collate_features(batch):
@@ -116,4 +122,6 @@ def collate_features(batch):
     gen = torch.tensor([b["generator"] for b in batch], dtype=torch.long)
     dia = torch.tensor([b["dialect"] for b in batch], dtype=torch.long)
     utt = [b["utt_id"] for b in batch]
-    return {"feats": feats, "label": label, "generator": gen, "dialect": dia, "utt_id": utt}
+    spk = [b.get("speaker", "unknown") for b in batch]
+    return {"feats": feats, "label": label, "generator": gen, "dialect": dia, "utt_id": utt,
+            "speaker": spk}
