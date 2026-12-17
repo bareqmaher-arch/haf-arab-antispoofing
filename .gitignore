@@ -12,7 +12,7 @@ results/
 # NOTE: data/splits/ IS tracked on purpose --- the speaker-disjoint split definitions.
 
 # --- Manuscript (kept out of the code release) ---
-paper/
+/paper/
 
 # --- Python ---
 __pycache__/
