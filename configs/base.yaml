@@ -60,7 +60,10 @@ train:
   feat_noise_std: 0.02
   rawboost: false            # e2e path only
   rawboost_algo: 5
-  num_workers: 4
+  # Ryzen 9 3900X = 12c/24t. This regime is dataloader-bound (haf_arab reads TWO .npy per sample),
+  # so 4 workers starved the GPU to ~10% util (~32 min/epoch). Performance only -- shuffle order is
+  # seeded by `seed`, so results are unaffected.
+  num_workers: 12
   early_stop_patience: 8
   monitor: val_eer           # checkpoint on best val EER
 

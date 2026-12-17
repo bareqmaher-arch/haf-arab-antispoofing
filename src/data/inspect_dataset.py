@@ -4,7 +4,7 @@ We do NOT hardcode assumptions about ArFake/MLAAD column names. Run this AFTER d
 real layout, then finalize the field mapping in configs/data_mapping.yaml before building manifests.
 
     python -m src.data.inspect_dataset --dataset arfake
-    python -m src.data.inspect_dataset --path "/path/to/data/raw/ArFake"
+    python -m src.data.inspect_dataset --path "<HAF_DATA_ROOT>/raw/ArFake"
 """
 from __future__ import annotations
 

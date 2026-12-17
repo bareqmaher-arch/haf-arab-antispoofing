@@ -2,18 +2,23 @@
 # `python -m src.data.inspect_dataset --dataset arfake` on the desktop (columns are currently
 # best-guess candidates). Each field lists candidate source column names, tried in order.
 
+# ArFake on disk is a FILE TREE, not a usable column table. Confirmed layout (desktop, 2026-07-15):
+#   <generator>/<dialect>/<spoofed|bonafied>/<fake|original>_<sourceID>_<variant>.wav
+#   generators (4): ArTST-Dataset, fish-speech-new, VITS-Dataset, XTTS2-Dataset
+#   dialects (8):   Algeria, Egypt, Jordan, Mauritania, Morocco, Palestine, UAE, Yemen
+#   labels:         spoofed (54,400) / bonafied (13,615)  -- bonafied lives ONLY under fish-speech-new
+# The bundled train.csv/test.csv (Path,Label) cover only ~54.4k of the 68,015 wavs (spoofed is
+# incomplete there), so we build the manifest by walking the tree, not from the CSVs.
 arfake:
-  metadata_glob: "**/*.csv"        # also tries .parquet/.tsv if no csv
-  candidates:
-    filepath:  [path, file, filename, filepath, audio, audio_path, wav]
-    label:     [label, class, target, spoof, is_fake, type]     # mapped to bona/spoof below
-    generator: [generator, method, system, tts, model, attack, source, synthesizer]
-    dialect:   [dialect, accent, region, country, locale, variety]
-    speaker:   [speaker, speaker_id, spk, spkid, voice, uid]
-    split:     [split, subset, partition, set, fold]
-  # value -> normalized label. Any value not listed and not clearly bona-fide is treated as spoof.
-  bona_values: [bonafide, bona-fide, bona_fide, real, genuine, human, "0", 0, authentic, natural]
-  spoof_values: [spoof, fake, synthetic, tts, generated, "1", 1, deepfake]
+  parse_from_path: true
+  label_dirs:
+    bona:  [bonafied, bonafide, bona, real, original]
+    spoof: [spoofed, spoof, fake]
+  generator_strip_suffix: "-Dataset"          # ArTST-Dataset -> ArTST (fish-speech-new unchanged)
+  source_id_regex: '(?:fake|original)_(\d+)_'  # middle number = shared source/content id
+  # speaker proxy = "<dialect>_<sourceID>" (no speaker column exists); split left 'unknown' so
+  # build_splits re-partitions speaker(source)-disjoint. The CSV train/test split is NOT trusted
+  # for in_domain because it is not guaranteed source-disjoint.
 
 mlaad:
   language_filter: ar

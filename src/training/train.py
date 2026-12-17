@@ -47,10 +47,15 @@ def build_loaders(cfg, split_csv, vocab):
         print("[train] no dev split; using test for monitoring (report from evaluate.py separately)")
     bs = cfg["train"]["batch_size"]
     nw = cfg["train"].get("num_workers", 4)
+    # Hide feature-load latency: keep workers alive across epochs (avoids costly Windows
+    # re-spawn every epoch) and prefetch more batches; pin host memory for faster H2D copy.
+    extra = {"persistent_workers": True, "prefetch_factor": 4} if nw > 0 else {}
     tr_dl = DataLoader(tr, batch_size=bs, shuffle=True, num_workers=nw,
-                       collate_fn=collate_features, drop_last=True)
+                       collate_fn=collate_features, drop_last=True,
+                       pin_memory=True, **extra)
     dev_dl = DataLoader(dev, batch_size=cfg["eval"]["batch_size"], shuffle=False,
-                        num_workers=nw, collate_fn=collate_features)
+                        num_workers=nw, collate_fn=collate_features,
+                        pin_memory=True, **extra)
     return tr, tr_dl, dev, dev_dl
 
 

@@ -1,0 +1,11 @@
+# crossattn_nogrl, SEED 2 of 3 — robustness of the cross-corpus / XTTS2 win over whisper_only.
+# Distinct experiment name so run dirs / results don't collide with seed 1 (crossattn_nogrl).
+_base_: base.yaml
+experiment: crossattn_nogrl_s2
+seed: 2337
+model:
+  use_whisper: true
+  use_xlsr: true
+  fusion: cross_attention
+  grl_generator: false
+  grl_dialect: false

@@ -1,0 +1,12 @@
+# HAF-Arab, SEED 2 (of 3) for multi-seed robustness on the hard OOD-generator protocols.
+# Distinct experiment name so run dirs / results don't collide with seed-1 (haf_arab).
+_base_: base.yaml
+
+experiment: haf_arab_s2
+seed: 2337
+model:
+  use_whisper: true
+  use_xlsr: true
+  fusion: cross_attention
+  grl_generator: true
+  grl_dialect: true

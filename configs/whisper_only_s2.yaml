@@ -1,0 +1,11 @@
+# whisper_only BASELINE, SEED 2 of 3 — needed so the crossattn_nogrl comparison is seed-fair.
+# Without baseline seeds a 1.1-1.4 point win could just be seed noise.
+_base_: base.yaml
+experiment: whisper_only_s2
+seed: 2337
+model:
+  use_whisper: true
+  use_xlsr: false
+  fusion: none
+  grl_generator: false
+  grl_dialect: false
